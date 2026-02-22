@@ -20,6 +20,7 @@ Proyecto web para cargar lotes de PDFs **antes del login**, validarlos, clasific
   - observaciones automáticas.
 - Persistencia local en SQLite (`data/app.db`).
 - Dashboard con métricas por año y tipo + filtros.
+- Tarjetas con título resumido y mini preview de PDF.
 - UI/UX moderna, limpia y responsive.
 
 ## Requisitos
@@ -32,6 +33,7 @@ Proyecto web para cargar lotes de PDFs **antes del login**, validarlos, clasific
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+# incluye cryptography para PDFs cifrados (AES)
 ```
 
 ## Variables de entorno

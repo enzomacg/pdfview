@@ -37,6 +37,20 @@ def is_authenticated() -> bool:
     return bool(session.get("authenticated"))
 
 
+def summarize_filename(filename: str, max_len: int = 40) -> str:
+    title = Path(filename).stem.replace("_", " ").replace("-", " ").strip()
+    if len(title) <= max_len:
+        return title
+    return f"{title[: max_len - 1]}…"
+
+
+def with_dashboard_fields(doc: dict) -> dict:
+    ui_doc = dict(doc)
+    ui_doc["title"] = summarize_filename(str(ui_doc.get("filename", "Documento")))
+    ui_doc["preview_url"] = f"/{ui_doc['organized_path']}"
+    return ui_doc
+
+
 @app.route("/", methods=["GET", "POST"])
 def intake():
     processed = []
@@ -61,6 +75,7 @@ def intake():
             file_obj.save(upload_path)
 
             analysis = analyze_pdf(upload_path)
+            analysis.filename = safe_name
             target_path = organize_path(ORGANIZED_DIR, analysis)
             shutil.copy2(upload_path, target_path)
 
@@ -70,6 +85,7 @@ def intake():
             processed.append(
                 {
                     "filename": analysis.filename,
+                    "title": summarize_filename(analysis.filename),
                     "year": analysis.year,
                     "doc_type": analysis.doc_type,
                     "source": analysis.source,
@@ -113,11 +129,12 @@ def dashboard():
     filter_type = request.args.get("doc_type") or None
 
     docs = storage.list_documents_filtered(filter_year, filter_type)
+    ui_docs = [with_dashboard_fields(doc) for doc in docs]
     summary = storage.summary()
 
     return render_template(
         "dashboard.html",
-        results=docs,
+        results=ui_docs,
         summary=summary,
         filter_year=filter_year or "",
         filter_type=filter_type or "",

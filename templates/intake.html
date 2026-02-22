@@ -30,7 +30,7 @@
             <h2>Resultado rápido del último lote</h2>
             {% for item in processed %}
               <article class="mini-card">
-                <strong>{{ item.filename }}</strong>
+                <strong>{{ item.title or item.filename }}</strong>
                 {% if item.error %}
                   <p class="error">{{ item.error }}</p>
                 {% else %}

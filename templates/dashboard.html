@@ -8,7 +8,7 @@
   </head>
   <body>
     <header class="topbar">
-      <h1>Dashboard documental</h1>
+      <h1>Resumen PDFs</h1>
       <nav>
         <a href="{{ url_for('intake') }}" class="logout-btn">Nueva carga</a>
         <a href="{{ url_for('logout') }}" class="logout-btn">Cerrar sesión</a>
@@ -51,7 +51,10 @@
       <section class="results-grid">
         {% for result in results %}
           <article class="result-card">
-            <h3>{{ result.filename }}</h3>
+            <h3>{{ result.title }}</h3>
+            <div class="pdf-preview">
+              <iframe src="{{ result.preview_url }}#toolbar=0&navpanes=0&scrollbar=0" title="Preview {{ result.filename }}" loading="lazy"></iframe>
+            </div>
             <ul>
               <li><strong>Año:</strong> {{ result.year }}</li>
               <li><strong>Tipo:</strong> {{ result.doc_type }}</li>

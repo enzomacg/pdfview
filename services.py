@@ -90,6 +90,17 @@ def detect_source(text: str) -> str:
     return "Fuente no identificada"
 
 
+def _friendly_read_error(exc: Exception) -> str:
+    message = str(exc)
+    lowered = message.lower()
+    if "cryptography" in lowered and "aes" in lowered:
+        return (
+            "No se pudo leer el PDF cifrado con AES porque falta la dependencia "
+            "cryptography. Instala o actualiza con: pip install cryptography>=3.1"
+        )
+    return f"No se pudo leer el PDF: {message}"
+
+
 def analyze_pdf(path: Path) -> DocumentAnalysis:
     notes: list[str] = []
     signature_ok = is_pdf_signature_valid(path)
@@ -104,7 +115,7 @@ def analyze_pdf(path: Path) -> DocumentAnalysis:
         text, pages = read_pdf_text(path)
     except Exception as exc:  # noqa: BLE001
         readable = False
-        notes.append(f"No se pudo leer el PDF: {exc}")
+        notes.append(_friendly_read_error(exc))
 
     has_amount = bool(AMOUNT_REGEX.search(text)) if readable else False
     if readable and not has_amount:
