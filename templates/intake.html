@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ingreso de PDFs | PDF Organizador</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="container two-col">
+      <section class="glass-card">
+        <h1>Sube tus PDFs primero</h1>
+        <p>Antes de iniciar sesión, puedes cargar varios recibos para que el sistema los valide y ordene automáticamente.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="post" enctype="multipart/form-data" class="form-grid">
+          <input type="file" name="pdf_files" accept="application/pdf" multiple required />
+          <button type="submit">Procesar lote</button>
+        </form>
+
+        {% if processed %}
+          <div class="mini-results">
+            <h2>Resultado rápido del último lote</h2>
+            {% for item in processed %}
+              <article class="mini-card">
+                <strong>{{ item.title or item.filename }}</strong>
+                {% if item.error %}
+                  <p class="error">{{ item.error }}</p>
+                {% else %}
+                  <p>{{ item.year }} · {{ item.doc_type }} · {{ item.source }}</p>
+                  <code>{{ item.organized_path }}</code>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="glass-card">
+        <h2>Login básico</h2>
+        <p>Accede al panel para revisar histórico, filtros y resumen por tipo/año.</p>
+        <form method="post" action="{{ url_for('login') }}" class="form-grid">
+          <label>
+            Usuario
+            <input type="text" name="username" placeholder="admin" required />
+          </label>
+          <label>
+            Contraseña
+            <input type="password" name="password" placeholder="••••••••" required />
+          </label>
+          <button type="submit">Entrar al dashboard</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

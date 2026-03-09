@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | PDF Organizador</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Resumen PDFs</h1>
+      <nav>
+        <a href="{{ url_for('intake') }}" class="logout-btn">Nueva carga</a>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Cerrar sesión</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="summary-grid">
+        <article class="glass-card">
+          <h3>Total documentos</h3>
+          <p class="big-number">{{ summary.total }}</p>
+        </article>
+        <article class="glass-card">
+          <h3>Por año</h3>
+          <ul>
+            {% for row in summary.by_year %}
+              <li>{{ row.year }}: {{ row.total }}</li>
+            {% endfor %}
+          </ul>
+        </article>
+        <article class="glass-card">
+          <h3>Por tipo</h3>
+          <ul>
+            {% for row in summary.by_type %}
+              <li>{{ row.doc_type }}: {{ row.total }}</li>
+            {% endfor %}
+          </ul>
+        </article>
+      </section>
+
+      <section class="glass-card">
+        <h2>Filtros</h2>
+        <form class="filter-row" method="get" action="{{ url_for('dashboard') }}">
+          <input type="text" name="year" value="{{ filter_year }}" placeholder="Año (ej: 2024)" />
+          <input type="text" name="doc_type" value="{{ filter_type }}" placeholder="Tipo (ej: agua)" />
+          <button type="submit">Aplicar</button>
+        </form>
+      </section>
+
+      <section class="results-grid">
+        {% for result in results %}
+          <article class="result-card">
+            <h3>{{ result.title }}</h3>
+            <div class="pdf-preview">
+              <iframe src="{{ result.preview_url }}#toolbar=0&navpanes=0&scrollbar=0" title="Preview {{ result.filename }}" loading="lazy"></iframe>
+            </div>
+            <ul>
+              <li><strong>Año:</strong> {{ result.year }}</li>
+              <li><strong>Tipo:</strong> {{ result.doc_type }}</li>
+              <li><strong>Procedencia:</strong> {{ result.source }}</li>
+              <li><strong>Legible:</strong> {{ 'Sí' if result.readable else 'No' }}</li>
+              <li><strong>Páginas:</strong> {{ result.pages }}</li>
+              <li><strong>SHA256:</strong> {{ result.sha256[:18] }}...</li>
+              <li><strong>Ruta:</strong> <code>{{ result.organized_path }}</code></li>
+            </ul>
+            {% if result.notes %}
+              <details>
+                <summary>Observaciones</summary>
+                <ul>
+                  {% for note in result.notes %}
+                    <li>{{ note }}</li>
+                  {% endfor %}
+                </ul>
+              </details>
+            {% endif %}
+          </article>
+        {% else %}
+          <article class="glass-card">
+            <p>No hay documentos para los filtros seleccionados.</p>
+          </article>
+        {% endfor %}
+      </section>
+    </main>
+  </body>
+</html>
